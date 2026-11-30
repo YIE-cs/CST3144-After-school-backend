@@ -57,6 +57,27 @@ app.get("/lessons", async (req, res) => {
   }
 });
 
+app.get("/lessons/search", async (req, res) => {
+  try {
+    const search = (req.query.q || "").toLowerCase().trim();
+
+    const lessons = await db1.collection("lesson").find({}).toArray();
+
+    const results = lessons.filter(
+      (lesson) =>
+        lesson.subject.toLowerCase().includes(search) ||
+        lesson.location.toLowerCase().includes(search) ||
+        String(lesson.price).includes(search) ||
+        String(lesson.availability).includes(search),
+    );
+
+    res.json(results);
+  } catch (error) {
+    console.error("Error searching lessons:", error);
+    res.status(500).send("Error searching lessons");
+  }
+});
+
 app.get("/lessons/:id", async (req, res) => {
   try {
     const lessonId = Number(req.params.id);
