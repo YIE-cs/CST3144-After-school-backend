@@ -143,6 +143,35 @@ app.put("/lessons/:id", async (req, res) => {
   }
 });
 
+app.get("/enrolment/:lessonid", async (req, res) => {
+  try {
+    const lessonId = Number(req.params.lessonid);
+
+    const orders = await db1
+      .collection("order")
+      .find({ "lessons.lessonId": lessonId })
+      .toArray();
+
+    let enrolment = 0;
+
+    for (const order of orders) {
+      for (const lesson of order.lessons) {
+        if (lesson.lessonId === lessonId) {
+          enrolment += lesson.spaces;
+        }
+      }
+    }
+
+    res.json({
+      lessonId: lessonId,
+      enrolment: enrolment,
+    });
+  } catch (error) {
+    console.error("Error fetching enrolment:", error);
+    res.status(500).send("Error fetching enrolment");
+  }
+});
+
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
