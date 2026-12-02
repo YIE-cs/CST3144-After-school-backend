@@ -172,6 +172,39 @@ app.get("/enrolment/:lessonid", async (req, res) => {
   }
 });
 
+app.get("/teachers", async (req, res) => {
+  try {
+    const teachers = await db1.collection("teacher").find({}).toArray();
+
+    res.json(teachers);
+  } catch (error) {
+    console.error("Error fetching teachers:", error);
+    res.status(500).send("Error fetching teachers");
+  }
+});
+
+app.get("/teachers/:id/lessons", async (req, res) => {
+  try {
+    const teacherId = Number(req.params.id);
+
+    const teacher = await db1.collection("teacher").findOne({ id: teacherId });
+
+    if (!teacher) {
+      return res.status(404).send("Teacher not found");
+    }
+
+    const lessons = await db1
+      .collection("lesson")
+      .find({ id: { $in: teacher.lessonIds } })
+      .toArray();
+
+    res.json(lessons);
+  } catch (error) {
+    console.error("Error fetching teacher lessons:", error);
+    res.status(500).send("Error fetching teacher lessons");
+  }
+});
+
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
